@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth'
 import { myLinks } from '../lib/api'
-import { REGISTER_ROUND } from './api'
+import { REGISTER_ROUND, semesterKey } from './api'
+import { goalClosed } from './deadline'
 import type { StudentLink, StudentProfile } from '../lib/types'
 import GlassPage from '../components/GlassPage'
 
@@ -23,13 +24,14 @@ import GlassPage from '../components/GlassPage'
  */
 
 /** 期末登記期間，登記卡片的圖示改成跟登記頁一樣的紫色，提醒這次是期末 */
-const TASKS: { to: string; label: string; desc: string; icon: string; tile?: string }[] = [
+/** 每次 render 重算：SMART／打卡的截止說明要看「現在」，不是模組載入那一刻 */
+const buildTasks = (semester: string): { to: string; label: string; desc: string; icon: string; tile?: string }[] => [
   { to: '/health/register', label: REGISTER_ROUND === 'final' ? '期末身體數值登記' : '身體數值登記', desc: REGISTER_ROUND === 'final' ? '期末量完當場填，填今天量的數字' : '身高、體重、血壓等，量完當場填', tile: REGISTER_ROUND === 'final' ? 'bg-[#6A4C93]' : undefined, icon: 'M3 12h4l2.5-6 4 12 2.5-6H21' },
   { to: '/health/selfcheck', label: '課本自我檢測', desc: '課本上的量表，填完看自己的結果', icon: 'M9 4h6a1 1 0 0 1 1 1v1H8V5a1 1 0 0 1 1-1zM8 6H6a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1h-2M9 14l2 2 4-4' },
   { to: '/health/plate', label: '我的餐盤', desc: '記錄六大類食物吃了幾份', icon: 'M4 11h16a8 8 0 0 1-16 0zM9 7c0-1.5 1-2 1-3.5M14 7c0-1.5 1-2 1-3.5' },
   { to: '/health/analysis', label: '健康分析', desc: '把你填的數值換成看得懂的話', icon: 'M5 20V11M12 20V4M19 20v-6' },
-  { to: '/health/goal', label: 'SMART 目標', desc: '訂一個這學期做得到的目標', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z' },
-  { to: '/health/checkin', label: '第一週打卡', desc: '目標訂好之後的七天紀錄', icon: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
+  { to: '/health/goal', label: 'SMART 目標', desc: goalClosed(semester) ? '12 月 25 日已截止，現在只能查看' : '訂一個這學期做得到的目標', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z' },
+  { to: '/health/checkin', label: '第一週打卡', desc: goalClosed(semester) ? '12 月 25 日已截止，現在只能查看' : '目標訂好之後的七天紀錄', icon: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4' },
   { to: '/health/report', label: '期末成果', desc: '期初和期末比一比，看這學期的變化', icon: 'M4 20h16M7 16V9M12 16V5M17 16v-4' },
 ]
 
@@ -73,6 +75,7 @@ export default function StudentHome({ student, isPreview, healthEnabled }: {
   healthEnabled: boolean
 }) {
   const { signOut } = useAuth()
+  const TASKS = buildTasks(semesterKey(student))
   const navigate = useNavigate()
   const [links, setLinks] = useState<StudentLink[] | null>(isPreview ? PREVIEW_LINKS : null)
   const [failed, setFailed] = useState(false)

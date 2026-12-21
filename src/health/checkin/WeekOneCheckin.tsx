@@ -11,6 +11,7 @@ import {
   getHealthGoal, listHealthCheckinWeeks, listHealthCheckins, saveHealthCheckin,
   saveHealthCheckinWeek, semesterKey,
 } from '../api'
+import { ClosedBanner, DeadlineDialog, goalClosed, isDeadlineError } from '../deadline'
 
 const DEFAULT_WEEK_COUNT = 4
 // 與資料庫 hc_health_checkin_minutes_check 一致（一天 24 小時）
@@ -126,6 +127,8 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
   // 儲存結果要顯示在「儲存」按鈕旁邊：頁面很長，頂端的錯誤橫幅學生看不到，
   // 失敗時會以為「按了就存好了」
   const [saveStatus, setSaveStatus] = useState<{ ok: boolean; text: string } | null>(null)
+  // 12/25 起只能查看：按儲存時跳出提醒（見 deadline.tsx）
+  const [deadlineOpen, setDeadlineOpen] = useState(false)
 
   useEffect(() => {
     if (!email) return
@@ -184,6 +187,12 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
 
   const save = async () => {
     if (!goal) return
+    // 截止後一律不送出，預覽也一樣（老師示範時看到的要跟學生一樣）
+    if (goalClosed(semester)) {
+      setDeadlineOpen(true)
+      setSaveStatus({ ok: false, text: '沒有儲存：已經過了交作業時間，現在只能查看' })
+      return
+    }
     // 超過上限就不要送出：不要偷偷改成 1440，那會存進不是學生填的數字
     if (minutes.trim() && Number(minutes) > MAX_MINUTES) {
       setSaveStatus({ ok: false, text: `沒有儲存：${MINUTES_TOO_LARGE}` })
@@ -232,6 +241,11 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
       setSavedAt(saved.updated_at)
       setSaveStatus({ ok: true, text: `第 ${row.day_no} 天打卡已儲存` })
     } catch (e) {
+      if (isDeadlineError(e)) {
+        setDeadlineOpen(true)
+        setSaveStatus({ ok: false, text: '沒有儲存：已經過了交作業時間，現在只能查看' })
+        return
+      }
       const text = friendlyError(e)
       setError(text)
       setSaveStatus({ ok: false, text: `沒有儲存成功：${text}（你填的內容還在，可以再按一次儲存）` })
@@ -242,6 +256,7 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
 
   const saveWeekStart = async () => {
     if (!goal) return
+    if (goalClosed(semester)) { setDeadlineOpen(true); return }
     if (isPreview) {
       const saved = previewWeek(goal, student.email, semester, selectedWeek, weekStartDate || null)
       setWeeks((rows) => upsertWeek(rows, saved))
@@ -258,7 +273,8 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
       })
       setWeeks((rows) => upsertWeek(rows, saved))
     } catch (e) {
-      setError(friendlyError(e))
+      if (isDeadlineError(e)) setDeadlineOpen(true)
+      else setError(friendlyError(e))
     } finally {
       setSaving(false)
     }
@@ -267,6 +283,7 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
   const addWeek = async () => {
     const next = Math.max(DEFAULT_WEEK_COUNT, ...weeks.map((week) => week.week_no)) + 1
     if (!goal || next > 20) return
+    if (goalClosed(semester)) { setDeadlineOpen(true); return }
     setSaving(true); setError('')
     try {
       const saved = isPreview
@@ -282,7 +299,8 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
       setSelectedWeek(next)
       setSelectedDay(1)
     } catch (e) {
-      setError(friendlyError(e))
+      if (isDeadlineError(e)) setDeadlineOpen(true)
+      else setError(friendlyError(e))
     } finally {
       setSaving(false)
     }
@@ -298,6 +316,7 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
             這是健康行動打卡預覽。預覽不會寫入資料庫。
           </PreviewBanner>
         )}
+        {goalClosed(semester) && <ClosedBanner what="行動打卡" />}
         {error && (
           <div className="mx-3 mt-3 rounded-lg bg-[#FBEDEC] px-4 py-3 text-sm text-[#9A3834]">
             {error}
@@ -370,6 +389,7 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
 
         {!isPreview && <Handover />}
       </div>
+      <DeadlineDialog open={deadlineOpen} onClose={() => setDeadlineOpen(false)} />
     </div>
   )
 }

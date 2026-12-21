@@ -14,6 +14,7 @@ import {
 import { riskLevel, type RiskLevel } from '../riskLevel'
 import RiskCare from '../selfcheck/RiskCare'
 import { analyzeStudent, type FocusItem } from '../analysis/engine'
+import { ClosedBanner, DeadlineDialog, goalClosed, isDeadlineError } from '../deadline'
 
 const SAMPLE_MEASUREMENT: HealthMeasurement = {
   id: 'preview',
@@ -222,6 +223,8 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [editingGoal, setEditingGoal] = useState(true)
   const [teacherReview, setTeacherReview] = useState<HealthGoalReview | null>(null)
+  // 12/25 起只能查看：按儲存或修改時跳出提醒（見 deadline.tsx）
+  const [deadlineOpen, setDeadlineOpen] = useState(false)
 
   const storageKey = student && isPreview ? `hc-smart-goal:${student.email}:${semester}:preview` : ''
 
@@ -338,6 +341,8 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
   }
 
   const saveDraft = async (confirmed: boolean) => {
+    // 截止後一律不送出，預覽也一樣（老師示範時看到的要跟學生一樣）
+    if (goalClosed(semester)) { setDeadlineOpen(true); return }
     if (isPreview) {
       update('goalConfirmed', confirmed || draft.goalConfirmed)
       setSavedAt(new Date().toISOString())
@@ -383,7 +388,9 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
       setSavedAt(saved.submitted_at ?? saved.updated_at)
       if (saved.confirmed) setEditingGoal(false)
     } catch (e) {
-      setError(friendlyError(e))
+      // 手機時間不準時，畫面沒擋到、資料庫擋下來：一樣跳提醒，不顯示英文錯誤
+      if (isDeadlineError(e)) setDeadlineOpen(true)
+      else setError(friendlyError(e))
     } finally {
       setSaving(false)
     }
@@ -399,6 +406,7 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
             這是 SMART 目標頁預覽。草稿只會暫存在這台裝置，不會寫入資料庫。
           </PreviewBanner>
         )}
+        {goalClosed(semester) && <ClosedBanner what="SMART 目標" />}
         {error && (
           <div className="mx-3 mt-3 rounded-lg bg-[#FBEDEC] px-4 py-3 text-sm text-[#9A3834]">
             {error}
@@ -413,6 +421,7 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
             draft={draft}
             savedAt={savedAt}
             onEdit={() => {
+              if (goalClosed(semester)) { setDeadlineOpen(true); return }
               setDraft((current) => ({ ...current, goalConfirmed: false }))
               setEditingGoal(true)
             }}
@@ -450,6 +459,7 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
 
         {!isPreview && <Handover />}
       </div>
+      <DeadlineDialog open={deadlineOpen} onClose={() => setDeadlineOpen(false)} />
     </div>
   )
 }
