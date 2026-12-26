@@ -200,3 +200,65 @@ export function FormIcon({ size = 56 }: { size?: number }) {
     </Svg>
   )
 }
+
+/** 教學教材：橘貓，額頭一本翻開的書 */
+export function BookIcon({ size = 56 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <Cat fill={PEACH}>
+        <path d="M28 17.5 Q23.5 14.5 18.5 16 V25 Q23.5 23.5 28 26 Q32.5 23.5 37.5 25 V16 Q32.5 14.5 28 17.5Z M28 17.5 V26" fill="#fff" strokeWidth="1.8" />
+        <Face eyes={happyEyes} />
+      </Cat>
+    </Svg>
+  )
+}
+
+/** 透視解謎：戴著頭戴式眼鏡的白貓 */
+export function GogglesIcon({ size = 56 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <Cat>
+        <Face eyes={<></>} />
+        <path d="M9 29 H47" />
+        <rect x="13" y="22.5" width="30" height="12" rx="5" fill="#5A5252" />
+        <path d="M18 27 h5" stroke={CREAM} strokeWidth="2" />
+      </Cat>
+    </Svg>
+  )
+}
+
+/** 地震防災：嚇一跳的灰貓，兩旁有搖晃線 */
+export function QuakeIcon({ size = 56 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <Cat fill="#CFC9C4">
+        <path d="M18 21 l4 -3 l4 4 l4 -4 l4 4 l4 -3" strokeWidth="2.2" />
+        <Face
+          eyes={
+            <>
+              <circle cx={EYE_L} cy="32" r="3.2" fill="#fff" strokeWidth="1.8" />
+              <circle cx={EYE_R} cy="32" r="3.2" fill="#fff" strokeWidth="1.8" />
+              <circle cx={EYE_L} cy="32" r="1" fill={INK} stroke="none" />
+              <circle cx={EYE_R} cy="32" r="1" fill={INK} stroke="none" />
+            </>
+          }
+        />
+      </Cat>
+      <path d="M3.5 26 l-2 3 l2 3 l-2 3 M52.5 26 l2 3 l-2 3 l2 3" strokeWidth="2" />
+    </Svg>
+  )
+}
+
+/** 生存倒數：奶油色貓，額頭一個碼錶 */
+export function TimerIcon({ size = 56 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <Cat fill={CREAM}>
+        <path d="M28 13.5 V11 M25.5 11 h5" strokeWidth="2" />
+        <circle cx="28" cy="20" r="6.5" fill="#fff" strokeWidth="2" />
+        <path d="M28 16.5 V20 l2.5 1.5" stroke="#D9534F" strokeWidth="2" />
+        <Face />
+      </Cat>
+    </Svg>
+  )
+}

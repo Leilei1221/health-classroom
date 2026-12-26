@@ -6,6 +6,7 @@ import TeacherHome from './pages/TeacherHome'
 import Dashboard from './pages/Dashboard'
 import Demo from './pages/Demo'
 import Links from './pages/Links'
+import Materials from './pages/Materials'
 import ClassDetail from './pages/ClassDetail'
 import SeatPicking from './pages/SeatPicking'
 import NoAccess from './pages/NoAccess'
@@ -73,6 +74,7 @@ export default function App() {
             <Route path="/class/:id" element={<ClassDetail />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/links" element={<Links />} />
+            <Route path="/materials" element={<Materials />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </>
         ) : (

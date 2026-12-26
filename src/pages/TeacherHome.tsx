@@ -5,7 +5,7 @@ import { useAuth } from '../auth'
 import Layout from '../components/Layout'
 import HealthQrDialog from '../components/HealthQrDialog'
 import {
-  CalendarIcon, ClipboardIcon, FormIcon, HeartIcon, MonitorIcon, PulseIcon, ShieldIcon, SproutIcon,
+  BookIcon, CalendarIcon, ClipboardIcon, FormIcon, HeartIcon, MonitorIcon, PulseIcon, ShieldIcon, SproutIcon,
 } from '../components/CuteIcons'
 import { ErrorBox } from '../components/ui'
 import { listClasses } from '../lib/api'
@@ -94,6 +94,16 @@ export default function TeacherHome() {
         />
 
         <Card
+          title="教學教材"
+          icon={<BookIcon />}
+          tone="bg-cute-peach"
+          wide
+          desc="上課用的教學遊戲與情境模擬：急救王國、透視解謎版、搖晃 60 秒、生存倒數。"
+          to="/materials"
+          cta="開啟教學教材"
+        />
+
+        <Card
           title="示範區"
           icon={<MonitorIcon />}
           tone="bg-cute-blue"
@@ -153,7 +163,7 @@ export default function TeacherHome() {
   )
 }
 
-function Card({ title, desc, icon, tone, wide, to, href, cta, more, foot }: {
+export function Card({ title, desc, icon, tone, wide, to, href, cta, more, foot }: {
   title: string
   desc: string
   /** 56×56 的可愛小圖（CuteIcons） */
