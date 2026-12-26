@@ -5,7 +5,7 @@ import { useAuth } from '../auth'
 import Layout from '../components/Layout'
 import HealthQrDialog from '../components/HealthQrDialog'
 import {
-  CalendarIcon, ClipboardIcon, HeartIcon, MonitorIcon, PulseIcon, ShieldIcon, SproutIcon,
+  CalendarIcon, ClipboardIcon, FormIcon, HeartIcon, MonitorIcon, PulseIcon, ShieldIcon, SproutIcon,
 } from '../components/CuteIcons'
 import { ErrorBox } from '../components/ui'
 import { listClasses } from '../lib/api'
@@ -136,6 +136,15 @@ export default function TeacherHome() {
           desc="藍牙連線微電腦安妮，即時監控壓胸、吹氣與中斷時間，考完一鍵匯出成績。會另開新分頁；要用 Android 平板或手機的 Chrome 開才能連安妮。"
           href="https://leilei1221.github.io/annie-monitor/"
           cta="開啟安妮考核台 ↗"
+        />
+
+        <Card
+          title="高優計畫・活動申請與請購"
+          icon={<FormIcon />}
+          tone="bg-cute-yellow"
+          desc="查看活動申請、產生簽呈與活動說明、列印請購編號對照單與講師憑證。會另開新分頁，要用學校帳號登入。"
+          href="https://script.google.com/macros/s/AKfycbw_iEgFTUMP3i1MxEAHP0xXTBvHc4_t3nDvkc74S4rfP4MCAy0w44LzZuymY_2DdoTb3A/exec"
+          cta="開啟高優申請網站 ↗"
         />
       </div>
 

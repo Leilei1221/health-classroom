@@ -187,3 +187,16 @@ export function PulseIcon({ size = 56 }: { size?: number }) {
     </Svg>
   )
 }
+
+/** 高優計畫申請：綠貓，額頭貼一張申請單 */
+export function FormIcon({ size = 56 }: { size?: number }) {
+  return (
+    <Svg size={size}>
+      <Cat fill={GREEN}>
+        <path d="M22.5 13.5 h11 v13 h-11z" fill="#fff" strokeWidth="1.8" />
+        <path d="M25 17.5 h6 M25 20.5 h6 M25 23.5 h3.5" strokeWidth="1.5" />
+        <Face />
+      </Cat>
+    </Svg>
+  )
+}
