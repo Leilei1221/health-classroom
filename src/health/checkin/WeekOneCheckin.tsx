@@ -127,7 +127,7 @@ export default function WeekOneCheckin({ preview }: { preview?: StudentProfile }
   // 儲存結果要顯示在「儲存」按鈕旁邊：頁面很長，頂端的錯誤橫幅學生看不到，
   // 失敗時會以為「按了就存好了」
   const [saveStatus, setSaveStatus] = useState<{ ok: boolean; text: string } | null>(null)
-  // 12/25 起只能查看：按儲存時跳出提醒（見 deadline.tsx）
+  // 截止後只能查看：按儲存時跳出提醒（見 deadline.tsx）
   const [deadlineOpen, setDeadlineOpen] = useState(false)
 
   useEffect(() => {

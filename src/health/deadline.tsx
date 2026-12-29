@@ -3,17 +3,18 @@ import { useEffect, useRef } from 'react'
 /**
  * SMART 目標與行動打卡的交作業截止（蕾蕾老師 2026-12-21）。
  *
- * 12 月 25 日起關閉：台灣時間 12/25 00:00 之後，115-1 學期的資料學生只能查看，不能再寫入。
+ * 原本 12/25 00:00 關閉；有學生要補交，蕾蕾老師 2026-12-29 重新開放到當晚 23:59（台灣時間）。
+ * 時間一到自動關閉，115-1 學期的資料學生只能查看，不能再寫入。
  * 期末身體數值登記不受影響。
  *
  * 這是畫面這一層的擋法（按儲存時跳提醒、不送出）。真正擋住寫入的是資料庫
- * trigger hc_guard_goal_deadline（migration 20261221000000），用伺服器時間判斷，
+ * trigger hc_guard_goal_deadline（migration 20261221000000，時間在 20261229000000 延後），用伺服器時間判斷，
  * 學生改手機時間或繞過畫面都沒用。兩邊的時間與學期要一起改。
  *
- * 判斷一律在「按下去的那一刻」做，不是開頁時：頁面從 12/24 晚上開著放到隔天，
+ * 判斷一律在「按下去的那一刻」做，不是開頁時：頁面在截止前開著、放到截止後才按儲存，
  * 也一樣會被擋。
  */
-export const GOAL_CLOSE_AT = new Date('2026-12-25T00:00:00+08:00')
+export const GOAL_CLOSE_AT = new Date('2026-12-29T23:59:00+08:00')
 
 /** 資料庫 trigger 拋出的錯誤代碼；前端收到它就跳同一個提醒 */
 export const DEADLINE_ERROR_CODE = 'hc_goal_deadline_passed'
@@ -43,7 +44,7 @@ export function ClosedBanner({ what }: { what: string }) {
     >
       <div className="text-[17px] font-bold">已經過了交作業時間</div>
       <p className="mt-1 text-sm leading-relaxed">
-        {what}在 12 月 25 日關閉了，現在<strong>只能查看</strong>，不能再新增或修改。
+        {what}在 12 月 29 日晚上 11:59 關閉了，現在<strong>只能查看</strong>，不能再新增或修改。
       </p>
     </div>
   )
@@ -85,7 +86,7 @@ export function DeadlineDialog({ open, onClose }: { open: boolean; onClose: () =
         </div>
         <h2 id="deadline-title" className="text-xl font-bold text-[#2B3A4A]">已經過了交作業時間</h2>
         <p id="deadline-desc" className="mt-2 text-[15px] leading-relaxed text-[#44556A]">
-          SMART 目標和行動打卡在 <strong>12 月 25 日</strong>關閉了，
+          SMART 目標和行動打卡在 <strong>12 月 29 日晚上 11:59</strong> 關閉了，
           現在只能查看，這次的修改不會儲存。
           <br />
           有問題請直接找老師。

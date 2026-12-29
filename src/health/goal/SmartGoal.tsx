@@ -223,7 +223,7 @@ export default function SmartGoal({ preview }: { preview?: StudentProfile }) {
   const [savedAt, setSavedAt] = useState<string | null>(null)
   const [editingGoal, setEditingGoal] = useState(true)
   const [teacherReview, setTeacherReview] = useState<HealthGoalReview | null>(null)
-  // 12/25 起只能查看：按儲存或修改時跳出提醒（見 deadline.tsx）
+  // 截止後只能查看：按儲存或修改時跳出提醒（見 deadline.tsx）
   const [deadlineOpen, setDeadlineOpen] = useState(false)
 
   const storageKey = student && isPreview ? `hc-smart-goal:${student.email}:${semester}:preview` : ''
