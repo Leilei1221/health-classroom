@@ -1,7 +1,7 @@
 import { supabase } from './supabase'
 import type {
   AttendanceCode, AttendanceRow, AttendanceStatus, ClassRow, Lesson,
-  ImportResult, LinkRow, PerformanceItem, PerformanceRecord, RosterRow, SeatAssignment,
+  ImportResult, LinkRow, MaterialRow, PerformanceItem, PerformanceRecord, RosterRow, SeatAssignment,
   SeatPickingInfo, Student, StudentLink, StudentScore, Teacher,
 } from './types'
 
@@ -307,4 +307,26 @@ export async function setLinkClasses(linkId: string, classIds: string[]): Promis
  */
 export async function myLinks(): Promise<StudentLink[]> {
   return unwrap(await supabase.rpc('hc_my_links'))
+}
+
+/** 教學教材頁自己新增的連結，照新增順序排 */
+export async function listMaterials(): Promise<MaterialRow[]> {
+  return unwrap(await supabase.from('hc_materials').select('*').order('created_at'))
+}
+
+export async function createMaterial(
+  input: Pick<MaterialRow, 'teacher_id' | 'title' | 'url' | 'description'>,
+): Promise<MaterialRow> {
+  return unwrap(await supabase.from('hc_materials').insert(input).select().single())
+}
+
+export async function updateMaterial(
+  id: string, patch: Pick<MaterialRow, 'title' | 'url' | 'description'>,
+): Promise<MaterialRow> {
+  return unwrap(await supabase.from('hc_materials').update(patch).eq('id', id).select().single())
+}
+
+export async function deleteMaterial(id: string): Promise<void> {
+  const { error } = await supabase.from('hc_materials').delete().eq('id', id)
+  if (error) throw error
 }

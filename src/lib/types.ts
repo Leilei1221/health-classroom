@@ -367,3 +367,14 @@ export interface StudentLink {
   description: string | null
   sort_order: number
 }
+
+/** 老師在「教學教材」頁自己新增的連結。與 hc_links 分開，學生端不會出現 */
+export interface MaterialRow {
+  id: string
+  teacher_id: string
+  title: string
+  url: string
+  description: string | null
+  created_at: string
+  updated_at: string
+}

@@ -98,7 +98,7 @@ export default function TeacherHome() {
           icon={<BookIcon />}
           tone="bg-cute-peach"
           wide
-          desc="上課用的教學遊戲與情境模擬：急救王國、透視解謎版、搖晃 60 秒、生存倒數。"
+          desc="上課用的教學遊戲與情境模擬：急救王國、透視解謎版、搖晃 60 秒、生存倒數。也可以自己貼網址新增。"
           to="/materials"
           cta="開啟教學教材"
         />
